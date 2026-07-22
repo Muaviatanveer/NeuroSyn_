@@ -1,0 +1,307 @@
+/* --- 1. THEME & VARIABLE DEFINITIONS --- */
+:root {
+  /* This is the default (Light Theme) */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'Fira Code', 'Courier New', monospace;
+  
+  /* Colors */
+  --bg-primary: #f9fafb; /* Main page background */
+  --bg-secondary: #ffffff; /* Card, section backgrounds */
+  --bg-tertiary: #f3f4f6;  /* Input, preview, hover backgrounds */
+  
+  --text-primary: #111827; /* Main text */
+  --text-secondary: #6b7280; /* Subtitles, muted text */
+  --text-on-accent: #ffffff; /* Text on a colored button */
+  
+  --border-color: #e5e7eb; /* Borders and dividers */
+  --border-dashed: #d1d5db; /* Dashed border for upload */
+  
+  /* Accent Colors */
+  --accent-primary: #3b82f6; /* A modern blue */
+  --accent-primary-hover: #2563eb;
+  --accent-primary-disabled: #93c5fd;
+  --accent-primary-subtle: #dbeafe; /* For active states */
+  
+  /* Feedback Colors */
+  --error-bg: #fef2f2;
+  --error-text: #b91c1c;
+  --error-border: #fecaca;
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+[data-theme="dark"] {
+  /* This is the Dark Theme */
+  --bg-primary: #111827;
+  --bg-secondary: #1f2937;
+  --bg-tertiary: #374151;
+  
+  --text-primary: #f9fafb;
+  --text-secondary: #9ca3af;
+  --text-on-accent: #ffffff;
+  
+  --border-color: #374151;
+  --border-dashed: #4b5563;
+  
+  --accent-primary: #60a5fa; /* Lighter blue for better contrast on dark */
+  --accent-primary-hover: #3b82f6;
+  --accent-primary-disabled: #2d3f5a;
+  --accent-primary-subtle: #253349;
+  
+  --error-bg: #4a2121;
+  --error-text: #fca5a5;
+  --error-border: #7f1d1d;
+}
+
+/* --- 2. BASE & LAYOUT STYLES --- */
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  margin: 0;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.insight-fusion-container {
+  display: flex;
+  gap: 2rem;
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 20px auto;
+  height: calc(100vh - 40px);
+}
+
+.main-content {
+  flex-grow: 1;
+  overflow-y: auto; /* Allow content to scroll if it overflows */
+}
+
+h1, h2, h3, h4 {
+  color: var(--text-primary);
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 0.5rem;
+  font-size: 2.25rem;
+}
+
+.subtitle {
+  text-align: center;
+  color: var(--text-secondary);
+  margin-bottom: 2.5rem;
+  font-size: 1.1rem;
+}
+
+
+/* --- 3. UPLOAD SECTION --- */
+.upload-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 3rem 2rem;
+  border: 2px dashed var(--border-dashed);
+  border-radius: 12px;
+  background-color: var(--bg-secondary);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.upload-section.drag-over {
+  border-color: var(--accent-primary);
+  background-color: var(--bg-tertiary);
+}
+
+.file-input {
+  display: none;
+}
+
+.file-label {
+  background-color: var(--bg-tertiary);
+  color: var(--text-secondary);
+  padding: 12px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+
+.file-label:hover {
+  background-color: var(--accent-primary-subtle);
+  color: var(--accent-primary-hover);
+}
+
+.upload-button {
+  background-color: var(--accent-primary);
+  color: var(--text-on-accent);
+  border: none;
+  padding: 14px 30px;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.upload-button:hover:not(:disabled) {
+  background-color: var(--accent-primary-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.upload-button:disabled {
+  background-color: var(--accent-primary-disabled);
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
+/* For accessibility */
+.upload-button:focus-visible, .file-label:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+
+/* --- 4. PREVIEW, LOADER & ERROR STYLES --- */
+.file-preview {
+  margin-top: 1rem;
+  padding: 1rem 1.5rem;
+  width: 100%;
+  background-color: var(--bg-tertiary);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+
+.file-preview h4 {
+  margin: 0 0 0.5rem 0;
+  color: var(--text-primary);
+}
+
+.file-preview ul {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+}
+.file-preview li {
+  padding: 6px 0;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.error-message {
+  color: var(--error-text);
+  background-color: var(--error-bg);
+  border: 1px solid var(--error-border);
+  padding: 1rem;
+  border-radius: 8px;
+  margin-top: 1.5rem;
+  text-align: center;
+  width: 100%;
+}
+
+.loader {
+  text-align: center;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-top: 2rem;
+}
+
+
+/* --- 5. REPORT SECTION --- */
+.insight-report {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.insight-report h2 {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.report-section {
+  margin-bottom: 2rem;
+  background: var(--bg-secondary);
+  padding: 1.5rem 2rem;
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-color);
+}
+
+.report-section h3 {
+  margin-top: 0;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.75rem;
+}
+
+.report-section ul {
+  padding-left: 20px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+
+/* --- 6. HISTORY SIDEBAR --- */
+.history-sidebar {
+  width: 300px;
+  flex-shrink: 0;
+  border-left: 1px solid var(--border-color);
+  padding-left: 1.5rem;
+  overflow-y: auto;
+}
+
+.history-sidebar h3 {
+  margin-top: 0;
+  padding-bottom: 1rem;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.history-sidebar ul {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+}
+
+.history-sidebar li {
+  padding: 1rem;
+  border-radius: 8px;
+  margin: 0.75rem 0;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+  border: 1px solid transparent; /* Reserve space for border */
+}
+
+.history-sidebar li:hover {
+  background-color: var(--bg-tertiary);
+}
+
+.history-sidebar li.active {
+  background-color: var(--accent-primary-subtle);
+  border-color: var(--accent-primary);
+}
+
+.history-sidebar li.active, .history-sidebar li.active:hover {
+  background-color: var(--accent-primary-subtle);
+}
+
+.history-sidebar li strong {
+  display: block;
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-sidebar li span {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}

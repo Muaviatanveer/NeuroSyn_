@@ -1,0 +1,176 @@
+:root {
+    /* Light Theme Variables (Default) */
+    --background-color: #ffffff;
+    --text-color: #333;
+    --header-color: #2c3e50;
+    --upload-bg: #f9f9f9;
+    --upload-border: #ddd;
+    --primary-button-bg: #3498db;
+    --primary-button-hover-bg: #2980b9;
+    --secondary-button-bg: #2ecc71;
+    --secondary-button-hover-bg: #27ae60; /* Slightly darker green for hover */
+    --disabled-button-bg: #95a5a6;
+    --preview-border: #ccc;
+    --error-color: #e74c3c;
+    --spinner-border-light: #f3f3f3;
+    --spinner-border-dark: #3498db; /* Primary spinner color */
+    --result-pane-bg: #2d2d2d;
+    --result-pane-header-bg: #3a3a3a;
+    --result-pane-header-color: #f0f0f0;
+    --live-preview-bg: #fff;
+}
+
+[data-theme="dark"] {
+    /* Dark Theme Variables */
+    --background-color: #1a1a1a;
+    --text-color: #e0e0e0;
+    --header-color: #f0f0f0;
+    --upload-bg: #2c2c2c;
+    --upload-border: #555;
+    --primary-button-bg: #5fa8e0; /* Lighter blue for dark theme */
+    --primary-button-hover-bg: #4a90d2;
+    --secondary-button-bg: #3cb46c; /* Lighter green for dark theme */
+    --secondary-button-hover-bg: #34985c;
+    --disabled-button-bg: #6a7c81;
+    --preview-border: #555;
+    --error-color: #ff6b6b; /* Brighter red for dark theme */
+    --spinner-border-light: #444;
+    --spinner-border-dark: #5fa8e0; /* Using lighter blue for dark theme spinner */
+    --result-pane-bg: #1f1f1f; /* Slightly darker for deeper contrast */
+    --result-pane-header-bg: #2a2a2a;
+    --result-pane-header-color: #ffffff;
+    --live-preview-bg: #2a2a2a; /* Darker background for live preview in dark mode */
+}
+
+body {
+    /* Apply base background and text colors from variables */
+    background-color: var(--background-color);
+    color: var(--text-color);
+}
+
+.sketch-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+.sketch-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.sketch-header h1 {
+    font-size: 2.5rem;
+    color: var(--header-color);
+}
+
+.upload-section {
+    background: var(--upload-bg);
+    border: 2px dashed var(--upload-border);
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+input[type="file"] {
+    display: none;
+}
+
+.file-upload-label {
+    background-color: var(--primary-button-bg);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    display: inline-block;
+    margin-right: 1rem;
+    transition: background-color 0.3s;
+}
+.file-upload-label:hover {
+    background-color: var(--primary-button-hover-bg);
+}
+
+button {
+    background-color: var(--secondary-button-bg);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+button:disabled {
+    background-color: var(--disabled-button-bg);
+    cursor: not-allowed;
+}
+
+.sketch-preview {
+    max-width: 300px;
+    max-height: 200px;
+    margin-top: 1.5rem;
+    border: 1px solid var(--preview-border);
+    border-radius: 4px;
+}
+
+.error-message {
+    color: var(--error-color);
+    margin-top: 1rem;
+}
+
+.loading-spinner {
+    text-align: center;
+    padding: 2rem;
+}
+.spinner {
+    border: 8px solid var(--spinner-border-light);
+    border-top: 8px solid var(--spinner-border-dark);
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1rem;
+}
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.results-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 1.5rem;
+}
+
+.result-pane {
+    background: var(--result-pane-bg);
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.result-pane h2 {
+    background: var(--result-pane-header-bg);
+    color: var(--result-pane-header-color);
+    padding: 0.75rem 1rem;
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.live-preview {
+    width: 100%;
+    flex-grow: 1;
+    border: none;
+    background: var(--live-preview-bg);
+}
+
+.code-editor {
+    flex-grow: 1;
+    font-family: 'Fira Code', 'Courier New', monospace;
+    font-size: 0.9em !important;
+    min-height: 300px;
+}

@@ -1,0 +1,637 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>xAI Grok API Chatbot</title>
+    <style>
+        /* --- General Styling --- */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #1c1e21;
+        }
+
+        /* --- Main Chatbot Container --- */
+        .chatbot-container {
+            width: 100%;
+            max-width: 500px;
+            height: 90vh;
+            max-height: 700px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* --- API Key Input Area --- */
+        .api-key-container {
+            padding: 15px;
+            background-color: #f5f6f7;
+            border-bottom: 1px solid #dddfe2;
+        }
+        .api-key-container input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        /* --- Chat Header --- */
+        .chat-header {
+            background-color: #1DA1F2; /* Twitter/X Blue */
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        /* --- Messages Area --- */
+        .chat-messages {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            padding: 10px 15px;
+            border-radius: 18px;
+            max-width: 80%;
+            line-height: 1.4;
+            white-space: pre-wrap; /* To render newlines correctly */
+        }
+
+        .message.user {
+            background-color: #1DA1F2;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.bot {
+            background-color: #e4e6eb;
+            color: #1c1e21;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .message.error {
+            background-color: #ffebe5;
+            color: #d63300;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            display: none; /* Hidden by default */
+        }
+        .typing-indicator span {
+            height: 8px;
+            width: 8px;
+            margin: 0 2px;
+            background-color: #b0b3b8;
+            border-radius: 50%;
+            display: inline-block;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+
+        /* --- Input Area --- */
+        .chat-input-area {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid #dddfe2;
+            background-color: #f5f6f7;
+        }
+
+        #userInput {
+            flex-grow: 1;
+            border: 1px solid #ccc;
+            padding: 10px;
+            border-radius: 18px;
+            margin-right: 10px;
+            font-size: 16px;
+        }
+        #userInput:focus {
+            outline: none;
+            border-color: #1DA1F2;
+        }
+
+        #sendBtn {
+            background-color: #1DA1F2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 18px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.2s;
+        }
+        #sendBtn:hover {
+            background-color: #0c85d0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chatbot-container">
+        <div class="api-key-container">
+            <input type="password" id="apiKeyInput" placeholder="Enter Your xAI API Key Here">
+        </div>
+        <div class="chat-header">
+            xAI Grok API Test
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="message bot">
+                Hello! This chatbot is configured for the xAI Grok API. Please enter your API key and send a message to test it.
+            </div>
+        </div>
+        <div class="typing-indicator" id="typing-indicator">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="userInput" placeholder="Ask Grok anything..." autocomplete="off">
+            <button id="sendBtn">Send</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DOM Element References ---
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const apiKeyInput = document.getElementById('apiKeyInput');
+        const typingIndicator = document.getElementById('typing-indicator');
+        
+        // --- API Configuration - UPDATED with your info ---
+        // These values are based on the Node.js snippet you provided.
+        const API_URL = "https://api.x.ai/v1/chat/completions";
+        const MODEL_NAME = "grok-4";
+
+        // --- Event Listeners ---
+        sendBtn.addEventListener('click', sendMessage);
+        userInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        /**
+         * Adds a message to the chat window.
+         * @param {string} text - The message text.
+         * @param {string} sender - 'user', 'bot', or 'error'.
+         */
+        function addMessage(text, sender) {
+            const messageElement = document.createElement('div');
+            messageElement.classList.add('message', sender);
+            messageElement.textContent = text;
+            chatMessages.appendChild(messageElement);
+            
+            // Scroll to the bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        /**
+         * Handles sending the user's message and getting a response from the Grok API.
+         */
+        async function sendMessage() {
+            const userText = userInput.value.trim();
+            const apiKey = apiKeyInput.value.trim();
+
+            if (!userText) return; // Don't send empty messages
+
+            if (!apiKey) {
+                addMessage("Error: Please enter your xAI API key first.", 'error');
+                return;
+            }
+
+            // Display user's message and prepare for bot response
+            addMessage(userText, 'user');
+            userInput.value = '';
+            typingIndicator.style.display = 'flex';
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        // The OpenAI-compatible standard is to use a Bearer token.
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: MODEL_NAME,
+                        messages: [{ "role": "user", "content": userText }],
+                    })
+                });
+
+                if (!response.ok) {
+                    // Try to parse the error response from the API for a clearer message.
+                    const errorData = await response.json().catch(() => ({ error: { message: 'Failed to parse error JSON from API.' } }));
+                    throw new Error(errorData.error.message || `HTTP error! Status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const botResponse = data.choices[0]?.message?.content;
+
+                if (botResponse) {
+                    addMessage(botResponse.trim(), 'bot');
+                } else {
+                    addMessage("Error: API returned a response, but it was in an unexpected format. Check the console.", 'error');
+                    console.log("Full API Response:", data);
+                }
+
+            } catch (error) {
+                console.error("API Call Failed:", error);
+                addMessage(`API Error: ${error.message}. Check the browser's developer console for more details.`, 'error');
+            } finally {
+                typingIndicator.style.display = 'none'; // Hide typing indicator
+            }
+        }
+    </script>
+</body>
+</html> -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Network Loader Concepts</title>
+    <style>
+        /* --- GLOBAL STYLES & LAYOUT --- */
+        :root {
+            --primary-color: #00bcd4; /* Cyan */
+            --secondary-color: #ff4081; /* Pink */
+            --bg-color: #121212;
+            --card-bg-color: #1e1e1e;
+            --text-color: #e0e0e0;
+            --glow-primary: rgba(0, 188, 212, 0.7);
+            --glow-secondary: rgba(255, 64, 129, 0.6);
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap');
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 2rem;
+        }
+
+        h1 {
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        h1 + p {
+            margin-top: 0;
+            margin-bottom: 3rem;
+            color: #aaa;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .loader-card {
+            background-color: var(--card-bg-color);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h2 {
+            font-weight: 400;
+            margin-top: 0;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--primary-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .loader-preview {
+            width: 150px;
+            height: 150px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden; /* Important for some concepts */
+        }
+        
+        .notes {
+            font-size: 0.85rem;
+            color: #999;
+            margin-top: 2rem;
+            text-align: left;
+            width: 100%;
+            border-left: 2px solid var(--secondary-color);
+            padding-left: 1rem;
+        }
+
+        /* --- 9. The Synaptic Web (SVG) --- */
+        @keyframes draw-line {
+            to { stroke-dashoffset: 0; }
+        }
+        @keyframes fade-in {
+            to { opacity: 1; }
+        }
+        .synaptic-web-svg {
+            width: 140px;
+            height: 140px;
+        }
+        .synaptic-web-svg .connection {
+            stroke: var(--primary-color);
+            stroke-width: 0.5;
+            opacity: 0.6;
+            stroke-dasharray: 100;
+            stroke-dashoffset: 100;
+            animation: draw-line 1s forwards;
+        }
+        .synaptic-web-svg .neuron {
+            fill: var(--secondary-color);
+            filter: drop-shadow(0 0 4px var(--glow-secondary));
+            opacity: 0;
+            animation: fade-in 0.5s forwards;
+        }
+
+        /* --- 10. The Deep Learning Matrix (3D CSS) --- */
+        @keyframes rotate-matrix {
+            from { transform: rotateY(0deg) rotateX(10deg); }
+            to { transform: rotateY(360deg) rotateX(10deg); }
+        }
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); background: var(--primary-color); box-shadow: 0 0 5px var(--glow-primary); }
+            50% { transform: scale(1.5); background: var(--secondary-color); box-shadow: 0 0 10px var(--glow-secondary); }
+        }
+        .matrix-container {
+            perspective: 800px;
+        }
+        .deep-learning-matrix {
+            width: 100px;
+            height: 100px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotate-matrix 12s infinite linear;
+        }
+        .matrix-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .matrix-layer .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            animation: pulse-dot 2s infinite ease-in-out;
+        }
+        #layer-1 { transform: translateZ(-40px); opacity: 0.7; }
+        #layer-2 { transform: translateZ(0px); opacity: 1; }
+        #layer-3 { transform: translateZ(40px); opacity: 0.7; }
+
+        /* --- 11. The Thought Stream (Canvas) --- */
+        .thought-stream-canvas {
+            background-color: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* --- 12. The Hex Core Processor --- */
+        @keyframes activate-hex {
+            0% { fill: var(--card-bg-color); stroke: var(--primary-color); transform: scale(0.9); }
+            50% { fill: var(--primary-color); stroke: var(--secondary-color); transform: scale(1.1); filter: drop-shadow(0 0 5px var(--glow-primary)); }
+            100% { fill: var(--card-bg-color); stroke: var(--primary-color); transform: scale(0.9); }
+        }
+        .hex-core-svg {
+            width: 120px;
+            height: 120px;
+            transform: rotate(-90deg);
+        }
+        .hex-core-svg .hex {
+            stroke-width: 1;
+            transform-origin: center;
+            animation: activate-hex 2s infinite ease-in-out;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>Neural Network Loader Concepts</h1>
+    <p>Designs inspired by the structure and function of neural networks.</p>
+
+    <div class="container">
+        <!-- Loader 9 -->
+        <div class="loader-card">
+            <h2>9. The Synaptic Web</h2>
+            <div class="loader-preview">
+                <svg class="synaptic-web-svg" viewBox="0 0 100 100">
+                    <defs>
+                        <!-- Reusable neuron circle -->
+                        <circle id="neuron-shape" r="4" class="neuron"></circle>
+                    </defs>
+                    <!-- Connections -->
+                    <line x1="20" y1="20" x2="50" y2="50" class="connection" style="animation-delay: 0s;"></line>
+                    <line x1="50" y1="50" x2="80" y2="20" class="connection" style="animation-delay: 0.1s;"></line>
+                    <line x1="20" y1="80" x2="50" y2="50" class="connection" style="animation-delay: 0.2s;"></line>
+                    <line x1="50" y1="50" x2="80" y2="80" class="connection" style="animation-delay: 0.3s;"></line>
+                    <line x1="20" y1="20" x2="20" y2="80" class="connection" style="animation-delay: 0.4s;"></line>
+                    <line x1="80" y1="20" x2="80" y2="80" class="connection" style="animation-delay: 0.5s;"></line>
+                    <!-- Neurons (drawn on top) -->
+                    <use href="#neuron-shape" x="20" y="20" style="animation-delay: 0.6s;"></use>
+                    <use href="#neuron-shape" x="80" y="20" style="animation-delay: 0.7s;"></use>
+                    <use href="#neuron-shape" x="20" y="80" style="animation-delay: 0.8s;"></use>
+                    <use href="#neuron-shape" x="80" y="80" style="animation-delay: 0.9s;"></use>
+                    <use href="#neuron-shape" x="50" y="50" style="animation-delay: 1s;"></use>
+                </svg>
+            </div>
+            <div class="notes">
+                <p><strong>Concept:</strong> A clean, structured network that animates into view. Lines "draw" themselves first, then the nodes appear, simulating network formation.</p>
+                <p><strong>React/Framer Motion:</strong> Perfect for Framer Motion's SVG capabilities. Animate `pathLength` on `<motion.line>` and `opacity`/`scale` on `<motion.circle>` with stagger.</p>
+            </div>
+        </div>
+
+        <!-- Loader 10 -->
+        <div class="loader-card">
+            <h2>10. Deep Learning Matrix</h2>
+            <div class="loader-preview">
+                <div class="matrix-container">
+                    <div class="deep-learning-matrix">
+                        <div class="matrix-layer" id="layer-1"></div>
+                        <div class="matrix-layer" id="layer-2"></div>
+                        <div class="matrix-layer" id="layer-3"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="notes">
+                <p><strong>Concept:</strong> Represents the layers of a deep neural network in 3D space. The slow rotation and pulsing nodes give a sense of depth and complex processing.</p>
+                <p><strong>React/Framer Motion:</strong> Built with nested `motion.div`s. Use 3D transforms (`rotateY`, `translateZ`) and `transformStyle: 'preserve-3d'`.</p>
+            </div>
+        </div>
+
+        <!-- Loader 11 -->
+        <div class="loader-card">
+            <h2>11. The Thought Stream</h2>
+            <div class="loader-preview">
+                <canvas class="thought-stream-canvas" id="thought-stream-canvas" width="150" height="150"></canvas>
+            </div>
+            <div class="notes">
+                <p><strong>Concept:</strong> A more organic and chaotic representation of thought. Countless particles flow and connect, forming a dynamic, ever-changing web. Click to reset.</p>
+                <p><strong>React/Framer Motion:</strong> Requires `<canvas>` and JS. Use a `useEffect` hook to manage the animation loop with `requestAnimationFrame` for high performance.</p>
+            </div>
+        </div>
+
+        <!-- Loader 12 -->
+        <div class="loader-card">
+            <h2>12. The Hex Core Processor</h2>
+            <div class="loader-preview">
+                 <svg class="hex-core-svg" viewBox="0 0 100 100">
+                    <g>
+                        <!-- Center Hex -->
+                        <polygon class="hex" points="50,25 65,34 65,52 50,61 35,52 35,34" style="animation-delay: 0s;"></polygon>
+                        <!-- Inner Ring -->
+                        <polygon class="hex" points="66,53 81,62 81,80 66,89 51,80 51,62" style="animation-delay: 0.2s;"></polygon>
+                        <polygon class="hex" points="34,53 19,62 19,80 34,89 49,80 49,62" style="animation-delay: 0.2s;"></polygon>
+                        <polygon class="hex" points="34,24 19,15 19,-3 34,-12 49,-3 49,15" style="animation-delay: 0.2s;"></polygon>
+                        <polygon class="hex" points="66,24 81,15 81,-3 66,-12 51,-3 51,15" style="animation-delay: 0.2s;"></polygon>
+                        <polygon class="hex" points="82,33 97,42 97,60 82,69 67,60 67,42" style="animation-delay: 0.2s;"></polygon>
+                        <polygon class="hex" points="18,33 3,42 3,60 18,69 33,60 33,42" style="animation-delay: 0.2s;"></polygon>
+                    </g>
+                </svg>
+            </div>
+            <div class="notes">
+                <p><strong>Concept:</strong> A geometric, circuit-like network. A pulse of energy radiates from the central core, activating the surrounding nodes in a wave-like pattern.</p>
+                <p><strong>React/Framer Motion:</strong> Best done with an SVG component. Animate the `fill` and `transform` properties of each hexagon with a staggered delay.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Script for 10. Deep Learning Matrix ---
+            const layers = document.querySelectorAll('.deep-learning-matrix .matrix-layer');
+            layers.forEach(layer => {
+                for (let i = 0; i < 16; i++) {
+                    const dot = document.createElement('div');
+                    dot.className = 'dot';
+                    dot.style.animationDelay = `${Math.random() * 2}s`;
+                    layer.appendChild(dot);
+                }
+            });
+
+            // --- Script for 11. Thought Stream ---
+            const canvas = document.getElementById('thought-stream-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let animationFrameId;
+            const particleCount = 100;
+            const maxDistance = 50;
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.vx = (Math.random() - 0.5) * 0.7;
+                    this.vy = (Math.random() - 0.5) * 0.7;
+                    this.size = Math.random() * 1.5 + 1;
+                }
+                update() {
+                    this.x += this.vx; this.y += this.vy;
+                    if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                    if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+                }
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(0, 188, 212, 0.8)`;
+                    ctx.fill();
+                }
+            }
+
+            function initStream() {
+                particles = [];
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push(new Particle());
+                }
+            }
+
+            function connect() {
+                for (let a = 0; a < particles.length; a++) {
+                    for (let b = a + 1; b < particles.length; b++) {
+                        const dx = particles[a].x - particles[b].x;
+                        const dy = particles[a].y - particles[b].y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+
+                        if (distance < maxDistance) {
+                            ctx.beginPath();
+                            ctx.moveTo(particles[a].x, particles[a].y);
+                            ctx.lineTo(particles[b].x, particles[b].y);
+                            ctx.lineWidth = 0.5;
+                            // Opacity based on distance
+                            ctx.strokeStyle = `rgba(255, 64, 129, ${1 - distance / maxDistance})`;
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+            
+            function animateStream() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => { p.update(); p.draw(); });
+                connect();
+                animationFrameId = requestAnimationFrame(animateStream);
+            }
+
+            canvas.addEventListener('click', () => {
+                cancelAnimationFrame(animationFrameId);
+                initStream();
+                animateStream();
+            });
+
+            initStream();
+            animateStream();
+        });
+    </script>
+</body>
+</html>

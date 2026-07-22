@@ -1,0 +1,165 @@
+# version: '3.8'
+
+# services:
+#   mongo:
+#     image: mongo:6
+#     container_name: neurosyn_mongo
+#     restart: always
+#     ports:
+#       - "27017:27017"
+#     volumes:
+#       - mongo_data:/data/db
+#     healthcheck:
+#       test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+#       interval: 10s
+#       timeout: 10s
+#       retries: 5
+#       start_period: 40s
+
+#   redis:
+#     image: redis:7-alpine
+#     container_name: neurosyn_redis
+#     restart: always
+#     ports:
+#       - "6380:6379"
+#     volumes:
+#       - redis_data:/data
+#     healthcheck:
+#       test: ["CMD", "redis-cli", "ping"]
+#       interval: 10s
+#       timeout: 5s
+#       retries: 5
+
+#   neo4j:
+#     image: neo4j:5
+#     container_name: neurosyn_neo4j
+#     restart: always
+#     ports:
+#       - "7474:7474"
+#       - "7687:7687"
+#     volumes:
+#       - neo4j_data:/data
+#     environment:
+#       - NEO4J_AUTH=none
+#     healthcheck:
+#       test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:7474 || exit 1"]
+#       interval: 10s
+#       timeout: 5s
+#       retries: 5
+
+#     python-ml:
+#       image: python-ml:latest           # ← ADD THIS LINE
+#       build:
+#         context: ./backend
+#         dockerfile: python-ml.dockerfile
+#       container_name: python_ml
+#       volumes:
+#         - .:/app
+#       command: tail -f /dev/null
+#       tty: true
+#       healthcheck:
+#         test: ["CMD-SHELL", "python -c 'import sys'"]
+#         interval: 30s
+#         timeout: 10s
+#         retries: 3
+#         start_period: 5s
+
+#   python-numpy:
+#     image: python-numpy:latest        # ← ADD THIS LINE
+#     build:
+#       context: ./backend
+#       dockerfile: python-numpy.dockerfile
+#     container_name: python_numpy
+#     volumes:
+#       - .:/app
+#     command: tail -f /dev/null
+#     tty: true
+#     healthcheck:
+#       test: ["CMD-SHELL", "python -c 'import sys'"]
+#       interval: 30s
+#       timeout: 10s
+#       retries: 3
+#       start_period: 5s
+
+# volumes:
+#   mongo_data:
+#   redis_data:
+#   neo4j_data:
+version: '3.8'
+
+services:
+  mongo:
+    image: mongo:6
+    container_name: neurosyn_mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  redis:
+    image: redis:7-alpine
+    container_name: neurosyn_redis
+    restart: always
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  neo4j:
+    image: neo4j:5
+    container_name: neurosyn_neo4j
+    restart: always
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - neo4j_data:/data
+    environment:
+      - NEO4J_AUTH=none
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:7474 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  python-ml:
+    build:
+      context: ./backend
+      dockerfile: python-ml.dockerfile
+    container_name: python_ml
+    volumes:
+      - ./backend:/app
+    command: tail -f /dev/null
+    networks:
+      - neurosyn_network
+
+  python-numpy:
+    build:
+      context: ./backend
+      dockerfile: python-numpy.dockerfile
+    container_name: python_numpy
+    volumes:
+      - ./backend:/app
+    command: tail -f /dev/null
+    networks:
+      - neurosyn_network
+
+volumes:
+  mongo_data:
+  redis_data:
+  neo4j_data:
+  
+networks:
+  neurosyn_network:
+    driver: bridge

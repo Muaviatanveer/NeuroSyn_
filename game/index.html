@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zombie Shooter</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="game-canvas"></canvas>
+        <div id="ui-overlay">
+            <div id="health-bar">
+                <div id="health-fill"></div>
+            </div>
+            <div id="score">Score: <span id="score-value">0</span></div>
+        </div>
+        <div id="game-over" class="hidden">
+            <h2>Game Over</h2>
+            <p>Your final score: <span id="final-score"></span></p>
+            <button id="restart-button">Restart</button>
+        </div>
+        <div id="accessibility-options">
+            <button id="toggle-controls">Toggle Controls</button>
+        </div>
+    </div>
+    <div id="content-warning">
+        <p>Warning: This game contains cartoon violence and may not be suitable for all ages. Recommended for ages 13+.</p>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

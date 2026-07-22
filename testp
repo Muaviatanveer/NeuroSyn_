@@ -1,0 +1,51 @@
+Part 1: The Mathematical Model (Theoretical Physics)
+The system begins in a perfect 3-qubit GHZ state: |GHZ⟩ = (1/√2) * (|000⟩ + |111⟩).
+The primary source of error is modeled as an amplitude damping channel, which represents energy dissipation. For a single qubit, the Kraus operators for this channel with decay probability γ are:
+E₀ = [[1, 0], [0, √(1-γ)]]
+E₁ = [[0, √γ], [0, 0]]
+The evolution of a single-qubit density matrix ρ is ε(ρ) = E₀ρE₀† + E₁ρE₁†.
+Your Task (Math):
+Derive the final 8x8 density matrix, ρ_final, of the 3-qubit system if each qubit independently passes through an identical amplitude damping channel. To do this, you must:
+First, write down the initial 8x8 density matrix ρ_initial = |GHZ⟩⟨GHZ|.
+Define the 3-qubit Kraus operators by taking tensor products of the single-qubit operators (e.g., K_ijk = E_i ⊗ E_j ⊗ E_k, where i,j,k ∈ {0,1}).
+Write out the full expression for the final density matrix ρ_final = Σ (K_ijk) * ρ_initial * (K_ijk)†. Due to the complexity, you don't need to compute every matrix element, but you must show the correct summation formula and compute the diagonal elements (the populations ρ_final[0,0] and ρ_final[7,7]), which correspond to the probabilities of measuring |000⟩ and |111⟩.
+Part 2: The Code & Debugging (Specialized Programming)
+The team implemented the simulation in Python using the Qiskit framework. The code contains a subtle but critical conceptual bug.
+Generated python
+import numpy as np
+from qiskit import QuantumCircuit, Aer
+from qiskit.providers.aer.noise import amplitude_damping_error
+
+# Parameters
+DECAY_PROBABILITY = 0.1 # gamma
+
+# Create the noise model
+# BUG IS IN THE NEXT 3 LINES
+error = amplitude_damping_error(DECAY_PROBABILITY)
+noise_model = NoiseModel()
+noise_model.add_all_qubit_quantum_error(error, ['h', 'cx']) # Applying noise to gates
+
+# Create the GHZ state
+qc = QuantumCircuit(3, 3)
+qc.h(0)
+qc.cx(0, 1)
+qc.cx(0, 2)
+qc.barrier()
+qc.measure([0,1,2], [0,1,2])
+
+# Simulate
+simulator = Aer.get_backend('qasm_simulator')
+result = execute(qc, simulator, noise_model=noise_model, shots=8192).result()
+counts = result.get_counts()
+print(counts)
+# Observed output shows |000> count is much higher than theory predicts,
+# and other states like |001>, |010> appear with significant probability.
+Use code with caution.
+Python
+Your Task (Code & Debugging):
+Identify the Bug: The code applies the noise model incorrectly. It associates the noise with the gates (h, cx). Explain why this is conceptually wrong for modeling environmental decoherence that should happen over time, and how it mismatches the mathematical model from Part 1.
+Correct the Code: Provide the corrected Qiskit code. The correct approach involves adding a delay (representing time evolution) to the circuit and applying the noise model to this delay instruction.
+Explain the Consequences: Explain precisely why applying noise only to the gates leads to the erroneous simulation results (e.g., why does it under-represent the decay of the |111⟩ state?). Connect your reasoning back to the structure of the GHZ circuit.
+Part 3: The Next-Level Solution (Advanced Strategy)
+The team's ultimate goal is not just to simulate decoherence, but to fight it.
+Your Task (Strategy): Propose a strategy to make the GHZ state more robust against amplitude damping. Your answer should not be generic. Outline a specific Quantum Error Correction (QEC) scheme, like the 5-qubit code or the Shor code, and explain conceptually how it would detect and correct an amplitude damping error on one of the logical qubits, thus preserving the encoded GHZ state for longer.

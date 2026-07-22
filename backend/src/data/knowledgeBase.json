@@ -1,0 +1,64 @@
+
+
+[
+  {
+    "id": "arch-001",
+    "text": "Monolithic architecture is a traditional model where an application is built as a single, unified unit. All components are interconnected and interdependent. While simple to develop and deploy initially, it becomes difficult to scale, maintain, and update as the application grows in complexity. A failure in one component can bring down the entire system.",
+    "source": "System Design Primer",
+    "tags": ["architecture", "monolithic", "backend"]
+  },
+  {
+    "id": "arch-002",
+    "text": "Microservices architecture structures an application as a collection of loosely coupled, independently deployable services. Each service is responsible for a specific business capability and communicates with others over well-defined APIs. This approach enables scalability, resilience, and allows teams to work on different services in parallel using different technology stacks.",
+    "source": "System Design Primer",
+    "tags": ["architecture", "microservices", "backend", "scalability"]
+  },
+  {
+    "id": "arch-003",
+    "text": "Serverless architecture, also known as Function-as-a-Service (FaaS), allows developers to build and run applications without managing servers. The cloud provider dynamically allocates computing resources. It is highly scalable and cost-effective for event-driven or fluctuating workloads, but can introduce challenges like cold starts and vendor lock-in. (see Doc: #cloud-001)",
+    "source": "Cloud Architecture Guide",
+    "tags": ["architecture", "serverless", "faas", "cloud"]
+  },
+  {
+    "id": "agent-arch-001",
+    "text": "An agentic architecture is a system design pattern where autonomous agents are the primary components. Each agent has its own goals, state, and capabilities (e.g., planning, tool use, memory). They collaborate to solve complex problems that are beyond the scope of a single model. Key components include a central orchestrator (like SynapseFabric), an agent registry, and a shared memory system.",
+    "source": "AI Systems Engineering",
+    "tags": ["architecture", "ai", "agentic", "multi-agent"]
+  },
+  {
+    "id": "agent-arch-002",
+    "text": "A cognitive architecture in AI refers to the blueprint for an intelligent agent, specifying its core components and their interactions. Common components include perception, attention, memory (short-term, long-term), reasoning, and action selection. Examples range from symbolic systems like SOAR to modern Large Language Model (LLM) based architectures.",
+    "source": "AI Systems Engineering",
+    "tags": ["architecture", "ai", "cognitive-architecture"]
+  },
+  {
+    "id": "cloud-001",
+    "text": "Cloud computing provides on-demand computing services over the internet on a pay-as-you-go basis. The three main models are Infrastructure as a Service (IaaS), Platform as a Service (PaaS), and Software as a Service (SaaS). Major providers include Amazon Web Services (AWS), Microsoft Azure, and Google Cloud Platform (GCP).",
+    "source": "Cloud Architecture Guide",
+    "tags": ["cloud", "iaas", "paas", "saas"]
+  },
+  {
+    "id": "db-001",
+    "text": "Vector databases are specialized databases designed to store, manage, and search high-dimensional vector embeddings efficiently. They use algorithms like Hierarchical Navigable Small World (HNSW) or Inverted File Index (IVF) for Approximate Nearest Neighbor (ANN) search, making them ideal for semantic search, recommendation systems, and Retrieval-Augmented Generation (RAG).",
+    "source": "Database Systems",
+    "tags": ["database", "vector-database", "rag", "hnsw"]
+  },
+  {
+    "id": "rag-001",
+    "text": "Retrieval-Augmented Generation (RAG) is an AI framework that enhances Large Language Models (LLMs) by retrieving relevant information from an external knowledge base before generating a response. This reduces hallucinations, allows the model to use up-to-date information, and provides source attribution, making the LLM more trustworthy and accurate. (see Doc: #db-001)",
+    "source": "AI Systems Engineering",
+    "tags": ["ai", "rag", "llm", "retrieval"]
+  },
+  {
+    "id": "react-pattern-001",
+    "text": "The ReAct (Reason and Act) pattern is an agentic design where the LLM is prompted to alternate between generating reasoning traces (thoughts) and actions (e.g., using a tool). This mimics human problem-solving by allowing the agent to think about what to do next, perform an action, observe the result, and then think again, leading to more robust and complex task completion.",
+    "source": "AI Agent Design",
+    "tags": ["ai", "agentic", "react", "reasoning"]
+  },
+  {
+    "id": "self-correction-001",
+    "text": "Self-correction in AI systems involves an iterative loop where the system's output is evaluated by an internal critic or an external verifier. If the output fails to meet quality or confidence thresholds, the system is prompted to revise its work based on the feedback. This process, often managed by a component like a MetaReactor, significantly improves the reliability and accuracy of the final response.",
+    "source": "AI Systems Engineering",
+    "tags": ["ai", "self-correction", "meta-reactor", "critique"]
+  }
+]
